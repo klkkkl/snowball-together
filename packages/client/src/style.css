@@ -1,0 +1,1051 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #cfe6f5;
+  color: #1d2b3a;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- 对战界面 ---------- */
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#top {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+#scoreboard {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#scoreboard b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+#timer {
+  min-width: 52px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: rgba(29, 43, 58, 0.1);
+  color: #1d2b3a;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+#timer.urgent {
+  background: #e5533d;
+  color: #fff;
+}
+
+#goal {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(29, 43, 58, 0.6);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#goal:empty {
+  display: none;
+}
+
+.red {
+  color: #d23c2e;
+}
+
+.blue {
+  color: #2360cf;
+}
+
+#stats {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#banner {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: rgba(29, 43, 58, 0.72);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#banner.show {
+  opacity: 1;
+}
+
+/* 开局倒计时的大数字 */
+#countdown {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 96px;
+  font-weight: 900;
+  text-shadow: 0 4px 0 rgba(29, 43, 58, 0.55), 0 0 24px rgba(29, 43, 58, 0.5);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+#countdown.show {
+  animation: countdown 0.9s ease-out forwards;
+}
+
+@keyframes countdown {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+}
+
+/* 捡到道具、被救起等一次性的提示 */
+#toast {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+#toast.show {
+  animation: toast 2.6s ease-out forwards;
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  8%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+}
+
+#feed {
+  position: absolute;
+  top: calc(52px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.feed-row {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.82);
+  font-size: 13px;
+  font-weight: 700;
+  animation: feed 5s forwards;
+}
+
+@keyframes feed {
+  0% {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  6%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 屏幕四周的霜：冻结值越高越明显 */
+#frost {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background:
+    radial-gradient(ellipse at center, rgba(255, 255, 255, 0) 42%, rgba(232, 246, 255, 0.55) 78%, rgba(255, 255, 255, 0.95) 100%);
+  box-shadow: inset 0 0 120px 40px rgba(210, 236, 255, 0.9);
+}
+
+/* 被打中时，指向雪球来向的红色弧线 */
+#hit-dir {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: 190px;
+  margin: -95px 0 0 -95px;
+  opacity: 0;
+}
+
+#hit-dir.show {
+  animation: hit-dir 1.2s ease-out;
+}
+
+#hit-dir .arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 7px solid transparent;
+  border-top-color: rgba(229, 72, 58, 0.95);
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
+  clip-path: polygon(28% 0, 72% 0, 60% 30%, 40% 30%);
+}
+
+@keyframes hit-dir {
+  0% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+}
+
+#crosshair svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+
+#crosshair.charging svg {
+  opacity: 1;
+}
+
+#crosshair circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.ring-bg {
+  stroke: rgba(29, 43, 58, 0.25);
+}
+
+#charge-ring {
+  stroke: #ff7a2f;
+  stroke-linecap: round;
+}
+
+#crosshair.full #charge-ring {
+  stroke: #e5533d;
+}
+
+#crosshair .dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(29, 43, 58, 0.85);
+}
+
+#hitmarker {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+#hitmarker::before,
+#hitmarker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 3px;
+  margin: -1.5px 0 0 -13px;
+  border-radius: 2px;
+  background: #e5533d;
+}
+
+#hitmarker::before {
+  transform: rotate(45deg);
+}
+
+#hitmarker::after {
+  transform: rotate(-45deg);
+}
+
+#hitmarker.show {
+  animation: hit 0.45s ease-out;
+}
+
+#hitmarker.big::before,
+#hitmarker.big::after {
+  width: 40px;
+  margin-left: -20px;
+  height: 4px;
+}
+
+#hit-text {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font-size: 16px;
+  font-weight: 800;
+  color: #e5533d;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+  white-space: nowrap;
+}
+
+@keyframes hit {
+  0% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+#notice {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 56px);
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(29, 43, 58, 0.72);
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+#notice.show {
+  opacity: 1;
+}
+
+/* 可以互动时的操作提示，比如救队友 */
+#prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 92px);
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 2px solid #ffd23f;
+  background: rgba(29, 43, 58, 0.78);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+#prompt.show {
+  opacity: 1;
+}
+
+#buffs {
+  display: flex;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.buff {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(46, 158, 107, 0.9);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.buff.bad {
+  background: rgba(196, 122, 20, 0.92);
+}
+
+#work {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+#work-label {
+  min-height: 16px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 0 3px rgba(29, 43, 58, 0.9), 0 0 3px rgba(29, 43, 58, 0.9);
+}
+
+#ammo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 手里那个特殊雪球的名字 */
+#item {
+  display: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  background: rgba(29, 43, 58, 0.78);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#item.show {
+  display: block;
+}
+
+#bottom {
+  position: absolute;
+  left: 50%;
+  bottom: calc(44px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#ammo {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.pip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(29, 43, 58, 0.45);
+  background: transparent;
+}
+
+.pip.full {
+  border-color: #1d2b3a;
+  background: #fff;
+  box-shadow: inset -3px -3px 0 rgba(120, 160, 200, 0.45);
+}
+
+#freeze-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  color: #3b7fc4;
+}
+
+#freeze-bar .track {
+  width: 150px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(29, 43, 58, 0.22);
+  overflow: hidden;
+}
+
+#freeze-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #8fd0ff, #e9f6ff);
+  transition: width 0.12s;
+}
+
+#freeze-bar.danger {
+  color: #d23c2e;
+  animation: danger 0.7s infinite alternate;
+}
+
+#freeze-bar.danger #freeze-fill {
+  background: linear-gradient(90deg, #ffb3a8, #fff);
+}
+
+@keyframes danger {
+  to {
+    background: rgba(255, 226, 222, 0.95);
+  }
+}
+
+#scoop-bar,
+#dodge-bar {
+  width: 150px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(29, 43, 58, 0.25);
+  overflow: hidden;
+}
+
+#scoop-bar {
+  opacity: 0;
+}
+
+#scoop-bar.active {
+  opacity: 1;
+}
+
+#scoop-fill {
+  height: 100%;
+  width: 0;
+  background: #4f9bd9;
+}
+
+#dodge-bar {
+  width: 80px;
+  height: 4px;
+}
+
+#dodge-fill {
+  height: 100%;
+  width: 100%;
+  background: rgba(29, 43, 58, 0.55);
+}
+
+#dodge-fill.ready {
+  background: #2e9e6b;
+}
+
+#help {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  color: rgba(29, 43, 58, 0.9);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  #help {
+    display: none;
+  }
+}
+
+body.touch #help {
+  display: none;
+}
+
+body.touch #bottom {
+  bottom: calc(14px + env(safe-area-inset-bottom));
+}
+
+body.touch #stats {
+  display: none;
+}
+
+/* 竖屏时右下角的按钮会压住底部的状态栏，把状态栏挪到按钮上方 */
+@media (orientation: portrait) {
+  body.touch #bottom {
+    bottom: calc(256px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 480px) {
+  #banner {
+    top: 19%;
+    font-size: 16px;
+  }
+
+  #countdown {
+    font-size: 72px;
+  }
+}
+
+/* ---------- 触屏操作 ---------- */
+
+#touch {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+}
+
+.zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  touch-action: none;
+}
+
+.zone-move {
+  left: 0;
+  width: 42%;
+}
+
+.zone-look {
+  right: 0;
+  width: 58%;
+}
+
+.stick {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(29, 43, 58, 0.18);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.stick.active {
+  opacity: 1;
+}
+
+.knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  transform: translate(-50%, -50%);
+}
+
+.tbtn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(29, 43, 58, 0.38);
+  color: #fff;
+  font-weight: 700;
+  touch-action: none;
+}
+
+.tbtn.pressed {
+  background: rgba(255, 122, 47, 0.75);
+}
+
+.tbtn.throw {
+  right: calc(22px + env(safe-area-inset-right));
+  bottom: calc(40px + env(safe-area-inset-bottom));
+  width: 96px;
+  height: 96px;
+  font-size: 26px;
+}
+
+.tbtn.scoop {
+  right: calc(134px + env(safe-area-inset-right));
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 72px;
+  height: 72px;
+  font-size: 16px;
+}
+
+.tbtn.dodge {
+  right: calc(34px + env(safe-area-inset-right));
+  bottom: calc(154px + env(safe-area-inset-bottom));
+  width: 62px;
+  height: 62px;
+  font-size: 14px;
+}
+
+.tbtn.build {
+  right: calc(128px + env(safe-area-inset-right));
+  bottom: calc(108px + env(safe-area-inset-bottom));
+  width: 58px;
+  height: 58px;
+  font-size: 14px;
+}
+
+/* 身边没有可以救的队友时，"救"按钮是暗的 */
+.tbtn.interact {
+  right: calc(112px + env(safe-area-inset-right));
+  bottom: calc(180px + env(safe-area-inset-bottom));
+  width: 62px;
+  height: 62px;
+  font-size: 18px;
+  opacity: 0.3;
+}
+
+#touch.can-rescue .tbtn.interact {
+  opacity: 1;
+  border-color: #ffd23f;
+}
+
+/* ---------- 调参面板 ---------- */
+
+#menu-toggle,
+#tuning-toggle {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#menu-toggle {
+  right: auto;
+  left: calc(10px + env(safe-area-inset-left));
+}
+
+#tuning {
+  position: fixed;
+  top: calc(48px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  bottom: 10px;
+  width: min(340px, calc(100vw - 20px));
+  padding: 12px 14px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 13px;
+  touch-action: pan-y;
+}
+
+#tuning h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+#tuning h3 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  color: #4f6b85;
+}
+
+#tuning p {
+  margin: 0;
+  color: #4f6b85;
+  line-height: 1.5;
+}
+
+#tuning .row {
+  display: grid;
+  grid-template-columns: 1fr 96px 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+#tuning .row.changed .label,
+#tuning .row.changed .value {
+  color: #d9480f;
+  font-weight: 700;
+}
+
+#tuning .value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#tuning input[type='range'] {
+  width: 100%;
+  margin: 0;
+}
+
+#tuning .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#tuning .actions button {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #b8c7d6;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---------- 开始菜单 ---------- */
+
+#start,
+#result {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: rgba(29, 43, 58, 0.4);
+}
+
+#start .card,
+#result .card {
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px 28px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  text-align: center;
+  touch-action: pan-y;
+}
+
+#start .card {
+  width: min(560px, 100%);
+}
+
+#start h1 {
+  margin: 0 0 2px;
+  font-size: 28px;
+}
+
+#start .sub,
+#start .keys {
+  margin: 0;
+  color: #4f6b85;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#start h3 {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  color: #4f6b85;
+  text-align: left;
+}
+
+.choices {
+  display: flex;
+  gap: 8px;
+}
+
+.choice {
+  flex: 1;
+  padding: 8px 6px;
+  border: 2px solid #c9d6e2;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.choice b {
+  display: block;
+  font-size: 15px;
+}
+
+.choice span {
+  display: block;
+  margin-top: 2px;
+  color: #4f6b85;
+  font-size: 12px;
+}
+
+.choice.on {
+  border-color: #e5533d;
+  background: #fff3ee;
+}
+
+#menu-go,
+#result-again {
+  margin: 16px 0 10px;
+  padding: 10px 44px;
+  border: 0;
+  border-radius: 999px;
+  background: #e5533d;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-height: 480px) {
+  #start .card {
+    width: min(700px, 100%);
+    padding: 10px 20px;
+  }
+
+  #start h1 {
+    font-size: 20px;
+  }
+
+  #start .sub,
+  #start .keys,
+  .choice span {
+    display: none;
+  }
+
+  #start h3 {
+    margin: 6px 0 4px;
+  }
+
+  #menu-go,
+  #result-again {
+    margin: 10px 0 4px;
+    padding: 8px 40px;
+  }
+}
+
+/* ---------- 结算 ---------- */
+
+#result {
+  background: rgba(29, 43, 58, 0.3);
+}
+
+#result .card {
+  min-width: min(440px, 100%);
+}
+
+#result h2 {
+  margin: 0;
+  font-size: 34px;
+}
+
+#result.win h2 {
+  color: #e08a00;
+}
+
+#result.lose h2 {
+  color: #4f6b85;
+}
+
+#result-sub {
+  margin: 4px 0 10px;
+  font-weight: 700;
+}
+
+#result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+#result-table th {
+  padding: 3px 8px;
+  color: #4f6b85;
+  font-weight: 400;
+}
+
+#result-table td {
+  padding: 3px 8px;
+  border-top: 1px solid #e3eaf1;
+}
+
+#result-table td:first-child,
+#result-table th:first-child {
+  text-align: left;
+  font-weight: 700;
+}
+
+#result-table tr.me td {
+  background: #fff6d6;
+}
+
+#result-auto {
+  margin: 0;
+  color: #4f6b85;
+  font-size: 12px;
+}

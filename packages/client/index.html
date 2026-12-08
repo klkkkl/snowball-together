@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>一起打雪仗</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%84%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="frost"></div>
+
+    <div id="hud">
+      <div id="top">
+        <div id="scoreboard">
+          <span class="red"><span id="label-red">红队</span> <b id="score-red">0</b></span>
+          <span id="timer">准备</span>
+          <span class="blue"><b id="score-blue">0</b> <span id="label-blue">蓝队</span></span>
+        </div>
+        <div id="goal"></div>
+        <div id="stats"></div>
+      </div>
+      <div id="banner"></div>
+      <div id="countdown"></div>
+      <div id="feed"></div>
+      <div id="toast"></div>
+      <div id="hit-dir"><div class="arc"></div></div>
+      <div id="crosshair">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="ring-bg" cx="32" cy="32" r="26" />
+          <circle id="charge-ring" cx="32" cy="32" r="26" />
+        </svg>
+        <div class="dot"></div>
+        <div id="hitmarker"><span id="hit-text"></span></div>
+      </div>
+      <div id="notice"></div>
+      <div id="prompt"></div>
+      <div id="bottom">
+        <div id="buffs"></div>
+        <div id="work">
+          <span id="work-label"></span>
+          <div id="scoop-bar"><div id="scoop-fill"></div></div>
+        </div>
+        <div id="freeze-bar" title="冻结值"><span>❄</span><div class="track"><div id="freeze-fill"></div></div></div>
+        <div id="ammo-row">
+          <div id="ammo"></div>
+          <div id="item"></div>
+        </div>
+        <div id="dodge-bar" title="闪避冷却"><div id="dodge-fill"></div></div>
+      </div>
+      <div id="help">
+        W A S D 移动 · 鼠标瞄准 · 左键蓄力扔出 · 右键或 E 搓雪 · 空格 闪避 · Q 筑雪墙 · F 救队友 · V 切换视角 · Esc 菜单
+      </div>
+    </div>
+
+    <div id="touch" hidden>
+      <div class="zone zone-move"></div>
+      <div class="zone zone-look"></div>
+      <div class="stick"><div class="knob"></div></div>
+      <div class="tbtn interact">救</div>
+      <div class="tbtn build">筑墙</div>
+      <div class="tbtn dodge">闪避</div>
+      <div class="tbtn scoop">搓雪</div>
+      <div class="tbtn throw">扔</div>
+    </div>
+
+    <div id="result" hidden>
+      <div class="card">
+        <h2 id="result-title"></h2>
+        <p id="result-sub"></p>
+        <table id="result-table"></table>
+        <button id="result-again" type="button">再来一局</button>
+        <p id="result-auto"></p>
+      </div>
+    </div>
+
+    <button id="menu-toggle" type="button">菜单</button>
+    <button id="tuning-toggle" type="button">调参</button>
+    <div id="tuning" hidden></div>
+
+    <div id="start">
+      <div class="card">
+        <h1>一起打雪仗</h1>
+        <p class="sub">和机器人队友一起，打一场雪仗</p>
+        <h3>地图</h3>
+        <div class="choices" id="menu-map"></div>
+        <h3>玩法</h3>
+        <div class="choices" id="menu-mode"></div>
+        <h3>视角</h3>
+        <div class="choices" id="menu-view"></div>
+        <button id="menu-go" type="button">开始游戏</button>
+        <p class="keys">道具会装在礼物盒里刷出来，走过去就能捡 · 在自家营火旁可以取暖 · 别在对方基地里久留</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
